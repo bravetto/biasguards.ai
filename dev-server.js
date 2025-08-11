@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
-const { exec } = require('child_process');
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+import { exec } from 'child_process';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 // Configuration
 const PORT = process.env.PORT || 3000;
@@ -70,9 +75,9 @@ const LIVE_RELOAD_SCRIPT = `
 </body>`;
 
 // Simple WebSocket server for live reload
-function createWebSocketServer() {
-    const WebSocket = require('ws');
-    const wss = new WebSocket.Server({ port: PORT + 1 });
+async function createWebSocketServer() {
+    const { WebSocketServer } = await import('ws');
+    const wss = new WebSocketServer({ port: PORT + 1 });
     
     wss.on('connection', function connection(ws) {
         console.log('🔄 Live reload client connected');
@@ -143,10 +148,10 @@ function createServer() {
 }
 
 // Start the development server
-function startServer() {
+async function startServer() {
     // Check if WebSocket is available
     try {
-        require('ws');
+        await import('ws');
     } catch (e) {
         console.log('⚠️  WebSocket module not found. Installing...');
         exec('npm install ws', (error) => {
@@ -161,12 +166,12 @@ function startServer() {
         return;
     }
     
-    startFullServer();
+    await startFullServer();
 }
 
-function startFullServer() {
+async function startFullServer() {
     const server = createServer();
-    const wss = createWebSocketServer();
+    const wss = await createWebSocketServer();
     
     server.listen(PORT, HOST, () => {
         console.log('\n🚀 BiasGuard Code Development Server');
@@ -206,8 +211,9 @@ function startBasicServer() {
 }
 
 // Get network IP for mobile testing
-function getNetworkIP() {
-    const nets = require('os').networkInterfaces();
+async function getNetworkIP() {
+    const { networkInterfaces } = await import('os');
+    const nets = networkInterfaces();
     const results = {};
     
     for (const name of Object.keys(nets)) {

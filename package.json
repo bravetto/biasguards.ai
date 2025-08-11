@@ -7,6 +7,9 @@
   "scripts": {
     "dev": "node dev-server.js",
     "start": "npm run dev",
+    "api": "node api-server.js",
+    "api:test": "node test-api.js",
+    "api:dev": "concurrently \"npm run dev\" \"npm run api\"",
     "serve": "npx serve -s . -l 3000",
     "serve:python": "python3 -m http.server 3000 || python -m http.server 3000",
     "preview": "npx serve -s . -l 4173",
@@ -53,9 +56,19 @@
     "npm": ">=8.0.0"
   },
   "devDependencies": {
+    "concurrently": "^9.2.0",
     "ws": "^8.14.2"
   },
-  "dependencies": {},
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.1",
+    "helmet": "^8.1.0",
+    "node-fetch": "^3.3.2",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^11.1.0"
+  },
   "browserslist": [
     "> 1%",
     "last 2 versions",
@@ -72,4 +85,4 @@
     "url": "https://buy.stripe.com/5kQeVeeX7AzbXm1GdI1A00"
   },
   "private": false
-} 
+}
